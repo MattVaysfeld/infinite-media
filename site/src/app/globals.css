@@ -86,15 +86,14 @@ article:first-child p{font-size:18px;max-width:30em}
 .quiet{color:var(--soft)}.quiet:hover{color:#fff}
 
 dialog{border:0;color:inherit;padding:28px;background:linear-gradient(180deg,#12333f,#0b2833);box-shadow:inset 0 1px 0 #ffffff59,inset 0 0 0 1px #ffffff14,0 40px 100px #000c;border-radius:28px;transition:opacity .35s,transform .5s var(--ease),overlay .5s allow-discrete,display .5s allow-discrete;opacity:0}
-dialog:focus-visible{outline:0}dialog[open]{opacity:1}.sheet[open],.about[open]{transform:none}
+dialog:focus-visible{outline:0}dialog[open]{opacity:1}.sheet[open]{transform:none}
 dialog::backdrop{background:#020f15b3}
 dialog h2{font-size:28px}
 dialog p{color:var(--soft);margin-top:8px}
 .sheet-top{display:flex;justify-content:space-between;align-items:center}
 .sheet{inset:12px 12px 12px auto;margin:0;width:min(430px,calc(100% - 24px));height:auto;max-height:none;transform:translateX(40px);flex-direction:column}
 .sheet[open]{display:flex}
-.about{width:min(500px,calc(100% - 32px));transform:translateY(20px)}
-@starting-style{.sheet[open]{opacity:0;transform:translateX(40px)}.about[open]{opacity:0;transform:translateY(20px)}}
+@starting-style{.sheet[open]{opacity:0;transform:translateX(40px)}}
 .find{width:100%;height:54px;margin:22px 0 8px;padding:0 20px;border:0;border-radius:18px;background:#051820;box-shadow:inset 0 1px 3px #01090d;font-size:17px}
 .rows{flex:1;overflow:auto;margin:0 -10px;scrollbar-width:thin;scrollbar-color:#ffffff33 #0000}
 .rows button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;padding:11px 10px;border-radius:14px;text-align:left}
@@ -115,7 +114,6 @@ dialog p{color:var(--soft);margin-top:8px}
 button:disabled{cursor:default;opacity:.75}
 .problem{min-height:24px;margin-top:20px;text-align:center;color:#ffc4bb}
 .results>.problem{margin:12vh auto}
-.about a{color:#fff}
 
 /* Catalog */
 .catalog{margin-top:0}
@@ -141,3 +139,33 @@ dialog .wrong{color:#ffc4bb;text-align:left;min-height:24px}
 .outside .keep{flex:none;width:auto;font-size:14px;color:#fff}
 .rows .wiki{color:#fff;font-weight:500}
 .rows .wiki span{overflow-wrap:anywhere}
+
+/* Logo and the way home. Phones get the link at the bottom, where there's room. */
+.name{display:flex;align-items:center;gap:11px}
+.logo{width:42px;aspect-ratio:448/198;background:linear-gradient(180deg,#fff,#7fd0d6);-webkit-mask:url(/logo.svg) center/contain no-repeat;mask:url(/logo.svg) center/contain no-repeat}
+.back,footer a{color:var(--soft);line-height:44px;text-decoration:none}
+.back:hover,footer a:hover{color:#fff}
+.back{padding-left:26px;border-left:1px solid #ffffff24}
+footer{display:none;padding:0 20px 16px;text-align:center}
+@media(max-width:700px){.back{display:none}footer{display:block}}
+@media(max-width:600px){header{padding-inline:16px}.logo{width:30px}.name{gap:7px}header nav{gap:13px!important}}
+@media(max-width:350px){.logo{display:none}}
+
+/* About */
+.about{max-width:920px;margin-top:0}
+.about h2{margin:44px 0 16px;font-size:28px}
+.about h3{margin:0 0 6px;font-size:18px;font-weight:500}
+.card{padding:26px 28px;border-radius:24px}
+.about .card p{color:#c5d8db;max-width:44em}
+.about .card p+p{margin-top:12px}
+.about .card p+h3{margin-top:26px}
+.about .card a{color:#fff}
+.about .card .links{margin:8px 0 -10px;font-size:16px}
+.about .links a{text-decoration:underline;text-underline-offset:4px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 14px;padding:0;list-style:none}
+.about dl{margin:0}
+.about dl div{display:grid;grid-template-columns:170px 1fr;gap:4px 20px;padding:11px 0;border-top:1px solid #ffffff17}
+.about dl div:first-child{border-top:0}
+.about dt{color:#fff}
+.about dd{margin:0;color:#c5d8db}
+@media(max-width:600px){.steps,.about dl div{grid-template-columns:1fr}.card{padding:22px 20px}}

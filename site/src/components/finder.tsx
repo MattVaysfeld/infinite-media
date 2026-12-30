@@ -8,6 +8,7 @@ import {
 } from "@/lib/media";
 import { save, useSaved } from "@/lib/saved";
 import { calmMotion } from "@/lib/silk";
+import { About } from "./about";
 import { Catalog } from "./catalog";
 import { MyList } from "./my-list";
 import { Picks } from "./picks";
@@ -16,10 +17,10 @@ import { Sheet } from "./sheet";
 import { SilkBackdrop } from "./silk";
 import { TypeTabs } from "./type-tabs";
 
-type View = "home" | "picks" | "settings" | "catalog";
+type View = "home" | "picks" | "settings" | "catalog" | "about";
 type Results = RecommendResponse & { summary: string; weights: Weights; seen: string[] };
 
-const GLOW: Record<View, number> = { home: 1, settings: 0.7, picks: 0.35, catalog: 0.35 };
+const GLOW: Record<View, number> = { home: 1, settings: 0.7, picks: 0.35, catalog: 0.35, about: 0.35 };
 /** Long enough for the search animation to read as deliberate instead of a flicker. */
 const SHORTEST_SEARCH = 700;
 
@@ -41,7 +42,7 @@ export function Finder() {
   const [results, setResults] = useState<Results | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [open, setOpen] = useState<"list" | "about" | null>(null);
+  const [open, setOpen] = useState<"list" | null>(null);
   const [listUsed, setListUsed] = useState(false); // Load My list on first use, then keep it for the closing animation.
   const search = useRef<AbortController>(null);
 
@@ -133,7 +134,7 @@ export function Finder() {
           setVibes([]);
           setType("all");
           go("home");
-        }}>Infinite Media</button>
+        }}><i className="logo" aria-hidden="true" />Infinite Media</button>
         <nav>
           <button type="button" aria-current={view === "catalog" ? "page" : undefined} onClick={() => {
             if (view === "catalog") return;
@@ -146,7 +147,12 @@ export function Finder() {
             setCameFrom(view);
             go("settings");
           }}>Settings</button>
-          <button type="button" onClick={() => setOpen("about")}>About</button>
+          <button type="button" aria-current={view === "about" ? "page" : undefined} onClick={() => {
+            if (view === "about") return;
+            stop();
+            go("about");
+          }}>About</button>
+          <a className="back" href="https://motya.dev">Back to motya.dev</a>
         </nav>
       </header>
 
@@ -221,6 +227,8 @@ export function Finder() {
 
         {view === "catalog" && <Catalog list={list} onAdd={add} />}
 
+        {view === "about" && <About />}
+
         {view === "settings" && (
           <Settings
             weights={weights}
@@ -233,16 +241,12 @@ export function Finder() {
           />
         )}
       </main>
+      <footer><a href="https://motya.dev">Back to motya.dev</a></footer>
 
       <Sheet open={open === "list"} onClose={() => setOpen(null)} title="My list" className="sheet">
         {listUsed && (
           <MyList list={list} onAdd={add} onRemove={(id) => save({ list: list.filter((t) => t.id !== id) })} />
         )}
-      </Sheet>
-      <Sheet open={open === "about"} onClose={() => setOpen(null)} title="About" className="about">
-        <p>Infinite Media compares what you ask for with descriptions of shows, movies, games and books, then uses AI to pick five and explain why. It can only choose titles the search found, so it can&apos;t make one up.</p>
-        <p>Descriptions are based on Wikipedia articles, used under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, and facts come from Wikidata. Your list and settings are saved only in your browser. Prompts go to a free Google AI service that may use and review them, so leave out personal information.</p>
-        <p>Made by Matt at <a href="https://motya.dev">motya.dev</a>.</p>
       </Sheet>
     </div>
   );
