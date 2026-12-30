@@ -1,0 +1,10 @@
+[
+  { "name": "Cozy", "color": "#f2a65e", "meaning": "cozy, warm and gentle, with kind characters, low stakes and a comforting mood" },
+  { "name": "Funny", "color": "#ffc93c", "meaning": "funny and lighthearted, a comedy full of jokes and silly situations" },
+  { "name": "Uplifting", "color": "#ff9fa8", "meaning": "uplifting and hopeful, about people overcoming hardship, friendship and joy" },
+  { "name": "Thoughtful", "color": "#7fa9ff", "meaning": "thoughtful and reflective, a quiet character study about meaning, memory or society" },
+  { "name": "Adventurous", "color": "#3fd3a4", "meaning": "adventurous, an exciting journey through new worlds with quests and discovery" },
+  { "name": "Tense", "color": "#ff7060", "meaning": "tense and suspenseful, a gripping thriller with danger and high stakes" },
+  { "name": "Dark", "color": "#9490ff", "meaning": "dark, bleak and disturbing, about violence, crime, horror or despair" },
+  { "name": "Mind-bending", "color": "#dd86f5", "meaning": "mind-bending and surreal, with twists, time loops, dreams or a reality that isn't what it seems" }
+]

@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+ratings.csv
+/data/
+.venv/
+__pycache__/
+
+# Private planning notes
+starter-doc.md

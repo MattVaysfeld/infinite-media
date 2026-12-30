@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Infinite Media</title>
+<meta name="claude:search" content="Design mock-up of Infinite Media, a recommender for shows, movies, games and books. Choose a type, describe what you want, pick a vibe, keep a list of what you've already watched, played or read, and get five picks with reasons. Settings has three sliders for how much each input counts. Sleek dark blue-green page built around one input panel, with a glossy silk background and generated covers colored by vibe. Also known as a media recommendation search page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ease:cubic-bezier(.3,.9,.25,1);--soft:#9dbac0;--ink:#071d26;--up:linear-gradient(180deg,#123541f2,#0a2530f2)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;color:#f1f8f8;font:400 16px/1.5 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;min-height:44px;cursor:pointer;transition:color .25s,background .25s,transform .35s var(--ease)}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid #f1f8f8;outline-offset:3px}
+#silk{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+html{background:var(--ink)}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px clamp(20px,3vw,40px)}
+header button{color:var(--soft)}header button:hover,header [aria-current]{color:#fff}
+header span{display:flex;gap:26px}
+#name{color:#fff;font-weight:500;letter-spacing:-.02em}
+main{flex:1;display:flex;flex-direction:column}
+section{width:100%;margin:auto;padding:16px clamp(16px,3vw,40px) 40px}
+h1{margin:0 0 34px;font-weight:500;font-size:clamp(38px,5vw,64px);line-height:1;letter-spacing:-.05em;text-align:center}
+h2{margin:0;font-weight:500;letter-spacing:-.03em;line-height:1.12}
+p{margin:0}
+
+/* One surface for every panel: a lit top edge and a sheen that follows the pointer. */
+.box{position:relative;background:var(--up);border-radius:28px;box-shadow:0 30px 70px -20px #010a0ecc}
+.box::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:radial-gradient(260px circle at var(--x,50%) var(--y,0%),#ffffffb3,#fff0),linear-gradient(180deg,#ffffff4d,#ffffff14 40%,#ffffff0d);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.box::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--x,50%) var(--y,0%),#ffffff12,#fff0)}
+.white{background:linear-gradient(180deg,#fff,#dbe9eb);color:var(--ink);box-shadow:inset 0 1px 0 #fff,0 10px 24px -8px #010a0e}
+.go{height:52px;padding:0 28px;border-radius:26px;font-weight:600;letter-spacing:-.01em}
+.go:hover{transform:translateY(-1px)}
+
+#panel{width:min(800px,100%);margin:0 auto;padding:12px;view-transition-name:box}
+#type{position:relative;display:grid;grid-template-columns:repeat(5,1fr);border-radius:18px;background:#051820;box-shadow:inset 0 1px 3px #01090d}
+#type b{position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/5);border-radius:14px;background:linear-gradient(180deg,#34626f,#1f4956);box-shadow:inset 0 1px 0 #ffffff59,0 4px 10px #01090d80;transition:transform .5s var(--ease)}
+#type button{position:relative;height:50px;color:var(--soft);font-weight:500}
+#type [aria-pressed=true]{color:#fff}
+textarea{display:block;width:100%;border:0;outline:0;background:none;resize:none;padding:26px 16px 14px;font-size:22px;line-height:1.35;letter-spacing:-.02em;field-sizing:content;min-height:104px;max-height:200px}
+textarea:focus-visible{outline:0}
+#panel:has(textarea:focus)::before{background:linear-gradient(180deg,#ffffffd9,#ffffff73)}
+textarea::placeholder,input::placeholder{color:#8fb0b7;opacity:1}
+#vibe{display:flex;flex-wrap:wrap;gap:8px;padding:0 8px 20px}
+#vibe button{padding:0 14px;border-radius:22px;color:#c5d8db;font-size:15px;box-shadow:inset 0 0 0 1px #ffffff1f}
+#vibe button:hover{color:#fff;box-shadow:inset 0 0 0 1px #ffffff52}
+#vibe [aria-pressed=true]{background:linear-gradient(180deg,#ffffff8c,#fff0 70%),var(--c);color:var(--ink);box-shadow:0 6px 22px -6px var(--c);font-weight:500}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0 0 8px;border-top:1px solid #ffffff14}
+#list{display:flex;align-items:center;gap:10px;color:#c5d8db;font-weight:500}
+#list:hover{color:#fff}
+#count{min-width:26px;height:26px;padding:0 8px;border-radius:13px;background:#ffffff1a;font-size:14px;line-height:26px;text-align:center}
+.busy #panel::before,.busy #bar::before{background:conic-gradient(from var(--a),#fff0 0 55%,#fff 85%,#fff0);animation:spin .9s linear infinite}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+
+#out{max-width:1320px;padding-top:4px}
+#bar{display:flex;align-items:center;gap:22px;width:min(800px,100%);height:60px;margin:0 auto 22px;padding:0 24px;border-radius:30px;view-transition-name:box}
+#bar button{color:var(--soft);font-weight:500;flex:none}#bar button:hover{color:#fff}
+#sum{flex:1 1 0!important;text-align:left;color:#fff!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-auto-rows:minmax(270px,1fr);gap:14px;min-height:min(660px,calc(100dvh - 210px))}
+article{display:flex;flex-direction:column;padding:26px;border-radius:26px!important;box-shadow:none!important;animation:in .6s var(--ease) backwards;animation-delay:calc(var(--i)*55ms)}
+@keyframes in{from{opacity:0;transform:translateY(22px)}}
+article{isolation:isolate;overflow:hidden;background:linear-gradient(160deg,var(--c1),var(--c2))}
+article canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+article i{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#04141b00 16%,#04141bbd 44%,#04141beb 74%)}
+article small{margin-top:auto;padding-top:96px;font-size:14px;color:#dbe7e9}
+article h2{margin:4px 0 8px;font-size:25px}
+article p{color:#dbe7e9;font-size:15px}
+article .why{padding-top:10px;color:#fff;font-weight:500}
+.links{display:flex;gap:22px;margin:6px 0 -10px;font-size:15px}
+.links *{color:#c9dadd;line-height:44px;text-decoration:none}.links :hover{color:#fff}
+article:first-child{grid-row:span 2;padding:34px}
+article:first-child small{font-size:16px}
+article:first-child i{background:linear-gradient(180deg,#04141b00 30%,#04141bb0 56%,#04141bea 82%)}
+article:first-child h2{margin:10px 0 16px;font-size:clamp(38px,4.4vw,64px);line-height:.98;letter-spacing:-.05em}
+article:first-child p{font-size:18px;max-width:30em}
+#note{margin-top:20px;text-align:center;color:#7f9fa6;font-size:14px}
+
+#bal{max-width:640px}
+#bal p{text-align:center;color:var(--soft);max-width:30em;margin:26px auto}
+.sl{height:92px;margin-bottom:12px;overflow:hidden;display:flex;justify-content:space-between;align-items:center;padding:0 28px;border-radius:26px}
+.sl i{position:absolute;inset:0 auto 0 0;width:var(--v);background:linear-gradient(180deg,#437684,#265564);box-shadow:inset 0 1px 0 #ffffff73,1px 0 0 #ffffff66;transition:width .18s ease-out}
+.sl span{position:relative;font-size:21px;font-weight:500;letter-spacing:-.02em}
+.sl output{position:relative;color:#dcebec}
+.sl input{position:absolute;z-index:2;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.sl:has(:focus-visible){outline:2px solid #fff;outline-offset:3px}
+.end{display:flex;justify-content:center;gap:28px;align-items:center}
+.quiet{color:var(--soft)}.quiet:hover{color:#fff}
+
+dialog{border:0;color:inherit;padding:28px;background:linear-gradient(180deg,#12333f,#0b2833);box-shadow:inset 0 1px 0 #ffffff59,inset 0 0 0 1px #ffffff14,0 40px 100px #000c;border-radius:28px;transition:opacity .35s,transform .5s var(--ease),overlay .5s allow-discrete,display .5s allow-discrete;opacity:0}
+dialog:focus-visible{outline:0}dialog[open]{opacity:1}#sheet[open],#info[open]{transform:none}
+dialog::backdrop{background:#020f15b3}
+dialog h2{font-size:28px}
+dialog p{color:var(--soft);margin-top:8px}
+.bar{display:flex;justify-content:space-between;align-items:center}
+#sheet{inset:12px 12px 12px auto;margin:0;width:min(430px,calc(100% - 24px));height:auto;max-height:none;transform:translateX(40px);flex-direction:column}
+#sheet[open]{display:flex}
+#info{width:min(500px,calc(100% - 32px));transform:translateY(20px)}
+@starting-style{#sheet[open]{opacity:0;transform:translateX(40px)}#info[open]{opacity:0;transform:translateY(20px)}}
+#find{width:100%;height:54px;margin:22px 0 8px;padding:0 20px;border:0;border-radius:18px;background:#051820;box-shadow:inset 0 1px 3px #01090d;font-size:17px}
+#items{flex:1;overflow:auto;margin:0 -10px;scrollbar-width:thin;scrollbar-color:#ffffff33 #0000}
+#items button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;padding:11px 10px;border-radius:14px;text-align:left}
+#items button:hover{background:#ffffff0f}
+#items small{display:block;color:var(--soft);font-size:14px}
+#items em{font-style:normal;color:var(--soft);font-size:14px;flex:none}
+#items p{padding:14px 10px 6px}
+
+::view-transition-group(box){animation-duration:.55s;animation-timing-function:cubic-bezier(.3,.9,.25,1)}
+::view-transition-old(box),::view-transition-new(box){width:100%;height:100%;object-fit:cover;object-position:50% 0}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
+@media(max-width:980px){#grid{grid-template-columns:1fr 1fr;min-height:0}article:first-child{grid-row:auto;grid-column:1/-1;min-height:360px}}
+@media(max-width:600px){#grid{grid-template-columns:1fr;grid-auto-rows:auto}article{min-height:230px}h1{margin-bottom:26px}#type button{font-size:14px}textarea{font-size:20px}.go{padding:0 24px}#bar{padding:0 20px;gap:16px}header span{gap:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="silk" aria-hidden="true"></canvas>
+<header><button id="name">Infinite Media</button><span><button id="toset">Settings</button><button id="about">About</button></span></header>
+<main>
+<section id="home">
+<h1>What's next?</h1>
+<form id="panel" class="box">
+<div id="type" role="group" aria-label="Type of media"><b></b></div>
+<textarea id="q" rows="2" aria-label="Describe what you want" placeholder="Describe what you want"></textarea>
+<div id="vibe" role="group" aria-label="Vibe"></div>
+<div class="foot"><button type="button" id="list">My list <span id="count"></span></button><button class="go white" id="submit"></button></div>
+</form>
+</section>
+<section id="out" hidden aria-label="Picks">
+<div id="bar" class="box"><button id="sum" aria-label="Edit your search"></button><button id="edit">Edit</button><button id="more">Five more</button></div>
+<div id="grid" aria-live="polite"></div>
+<p id="note"></p>
+</section>
+<section id="bal" hidden aria-label="Settings">
+<h1>What counts most?</h1>
+<div id="sliders"></div>
+<p>Anything you leave blank or turn off is ignored. With nothing to go on, your picks are random.</p>
+<div class="end"><button class="go white" id="done">Done</button><button class="quiet" id="reset">Reset</button></div>
+</section>
+</main>
+<dialog id="sheet" tabindex="-1" aria-labelledby="sh">
+<div class="bar"><h2 id="sh">My list</h2><button class="quiet" id="shut">Close</button></div>
+<p>What you've watched, played or read. Picks are based on it and never repeat it.</p>
+<input id="find" type="search" autocomplete="off" aria-label="Search for a title to add" placeholder="Add a title">
+<div id="items"></div>
+</dialog>
+<dialog id="info" tabindex="-1" aria-labelledby="it">
+<h2 id="it">About</h2>
+<p>Infinite Media compares what you ask for with descriptions of shows, movies, games and books, then uses AI to pick five and explain why. It can only choose titles the search found, so it can't make one up.</p>
+<p>Descriptions come from Wikipedia (CC BY-SA 4.0) and facts from Wikidata. Prompts go to a free AI service, so leave out personal information.</p>
+<p>Made by Matt at <a href="https://motya.dev" style="color:#fff">motya.dev</a>.</p>
+<button class="quiet" id="ok" style="margin-top:12px">Close</button>
+</dialog>
+<script>
+{
+const $=i=>document.getElementById(i),B=document.body,still=matchMedia('(prefers-reduced-motion: reduce)');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const TYPES=[['all','Anything'],['show','Shows','Show'],['movie','Movies','Movie'],['game','Games','Game'],['book','Books','Book']];
+const one=k=>TYPES.find(t=>t[0]===k)[2];
+const VIBES=['Cozy','Funny','Uplifting','Thoughtful','Adventurous','Tense','Dark','Mind-bending'];
+const HUE={Cozy:'#f2a65e',Funny:'#ffc93c',Uplifting:'#ff9fa8',Thoughtful:'#7fa9ff',Adventurous:'#3fd3a4',Tense:'#ff7060','Dark':'#9490ff','Mind-bending':'#dd86f5'};
+const PARTS=['Prompt','Vibe','My list'];
+/* type | title | year | description | Wikipedia page | vibes | words a prompt can match */
+const C=`show|Only Murders in the Building|2021|Three mismatched neighbors start a podcast about a death in their building.|Only_Murders_in_the_Building|Cozy,Funny|clever mystery crime warm friends
+show|Firefly|2002|A small crew takes odd jobs at the edge of space and slowly becomes a family.|Firefly_(TV_series)|Adventurous,Funny|space adventure found family crew
+show|The Good Place|2016|A woman lands in the afterlife by mistake and tries to become a better person.|The_Good_Place|Funny,Thoughtful,Uplifting|clever warm comedy philosophy
+show|Severance|2022|Office workers have their work and home memories split in two, and start asking why.|Severance_(TV_series)|Tense,Thoughtful,Dark,Mind-bending|mystery office science fiction
+show|Ted Lasso|2020|A relentlessly kind American coach takes over an English soccer team.|Ted_Lasso|Funny,Uplifting,Cozy|warm comedy sports soccer friends
+show|Dark|2017|A missing child leads four families to a secret that runs through generations.|Dark_(TV_series)|Dark,Tense,Mind-bending|mystery time travel family science fiction
+show|Fleabag|2016|A sharp, messy woman jokes her way around a loss she won't talk about.|Fleabag|Funny,Dark,Thoughtful|comedy grief family clever
+movie|Knives Out|2019|A family whodunit with a sharp sense of humor and a kind lead to root for.|Knives_Out|Funny,Cozy|clever mystery crime warm family
+movie|Paddington 2|2017|A stolen book, a wrongly accused bear, and a great deal of warmth.|Paddington_2|Cozy,Uplifting,Funny|mystery warm family kids
+movie|Guardians of the Galaxy|2014|Five outlaws who can barely stand each other end up saving a planet together.|Guardians_of_the_Galaxy_(film)|Adventurous,Funny|space adventure found family crew heist
+movie|Treasure Planet|2002|Treasure Island with solar sails, built around a boy and an unlikely father figure.|Treasure_Planet|Adventurous,Uplifting|space adventure found family pirates
+movie|Arrival|2016|A linguist races to understand visitors who see time very differently.|Arrival_(film)|Thoughtful,Tense,Mind-bending|space mystery time aliens science fiction
+movie|Inception|2010|A thief who steals secrets from dreams is hired to plant one instead.|Inception|Tense,Mind-bending,Adventurous|heist dream crew clever science fiction
+movie|The Grand Budapest Hotel|2014|A concierge and his lobby boy are swept into a fight over a painting.|The_Grand_Budapest_Hotel|Funny,Adventurous,Cozy|heist crime comedy clever friends
+game|Outer Wilds|2019|A time loop you solve by exploring a tiny solar system and piecing together clues.|Outer_Wilds|Adventurous,Thoughtful,Mind-bending|space mystery time loop clever explore
+game|Oxenfree|2016|Teenagers on an island open a strange rift, and time starts to misbehave.|Oxenfree|Tense,Thoughtful,Dark|mystery time friends island
+game|Life Is Strange|2015|A student who can rewind time looks into a disappearance in a small town.|Life_Is_Strange|Thoughtful,Tense|mystery time travel friends school
+game|Return of the Obra Dinn|2018|Work out what happened to everyone aboard a ship that came back empty.|Return_of_the_Obra_Dinn|Tense,Dark,Thoughtful|clever mystery crime ship puzzle
+game|Professor Layton and the Curious Village|2007|A storybook mystery told through puzzles, in a village full of oddballs.|Professor_Layton_and_the_Curious_Village|Cozy,Funny|clever mystery warm puzzle village
+game|Mass Effect 2|2010|Recruit a team for a dangerous mission and earn the loyalty of each member.|Mass_Effect_2|Adventurous,Tense|space adventure found family crew aliens
+game|Stardew Valley|2016|Fix up a farm, get to know the town, and take your time.|Stardew_Valley|Cozy,Uplifting|warm farm relaxing village friends
+game|Portal 2|2011|Puzzle your way out of a ruined lab while very funny robots get in the way.|Portal_2|Funny,Tense,Mind-bending|clever puzzle robots science fiction
+book|The Thursday Murder Club|2020|Four friends in a retirement village look into cold cases, then get a fresh one.|The_Thursday_Murder_Club|Cozy,Funny|clever mystery crime warm friends
+book|The Long Way to a Small, Angry Planet|2014|Life aboard a tunneling ship, where getting to know the crew is the real story.|The_Long_Way_to_a_Small,_Angry_Planet|Cozy,Adventurous,Uplifting|space adventure found family warm crew aliens
+book|Project Hail Mary|2021|A teacher wakes up alone on a spaceship and has to remember how to save Earth.|Project_Hail_Mary|Adventurous,Uplifting,Tense|space adventure science fiction aliens clever
+book|Legends & Lattes|2022|A retired warrior hangs up her sword to open a coffee shop.|Legends_%26_Lattes|Cozy,Uplifting|warm fantasy found family friends relaxing
+book|Piranesi|2020|A man keeps careful notes on the endless house he lives in, until they stop adding up.|Piranesi_(novel)|Thoughtful,Mind-bending,Dark|mystery fantasy house explore
+book|Gone Girl|2012|A wife vanishes, and neither side of the marriage is telling the truth.|Gone_Girl_(novel)|Dark,Tense|mystery crime thriller marriage
+book|The Hobbit|1937|A homebody is talked into a long trip with dwarves, a wizard and a dragon.|The_Hobbit|Adventurous,Cozy|fantasy adventure friends dragon`.split('\n').map(l=>{const[k,t,y,d,u,m,x]=l.split('|');return{k,t,y,d,u,m:m.split(','),x:[...x.split(' '),...m.toLowerCase().split(',')]}});
+const by=t=>C.find(c=>c.t===t);
+
+const S={type:'all',q:'',vibe:[],list:[],w:[60,60,60]};
+let view='home',order=[],why={},at=0,random=false,timer;
+const KEY='infinite-media-2';
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o){S.list=(o.list||[]).filter(by);if(o.w?.length===3)S.w=o.w}}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({list:S.list,w:S.w}))}catch{}};
+
+/* Share of the decision each input gets. Blank or off inputs get none. */
+const mix=()=>{const on=[S.q.trim(),S.vibe.length,S.list.length].map((v,i)=>v?S.w[i]:0),n=on[0]+on[1]+on[2];return on.map(v=>n?v/n:0)};
+const share=(a,b)=>a.length?a.filter(v=>b.includes(v)).length/a.length:0;
+const names=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+const vocab=new Set(C.flatMap(c=>c.x));
+const asked=()=>{const out=[];let skip=0;for(const w of S.q.toLowerCase().match(/[a-z-]+/g)||[]){if(/^(not|no|less|without)$/.test(w)){skip=1;continue}const hit=[...vocab].find(v=>v===w||v===w.replace(/s$/,''));if(hit&&!skip&&!out.includes(hit))out.push(hit);if(hit)skip=0}return out};
+const rank=()=>{
+  const m=mix(),pool=C.filter(c=>(S.type==='all'||c.k===S.type)&&!S.list.includes(c.t)),pq=asked(),mine=S.list.map(by);
+  const like=(a,b)=>(share(a.m,b.m)+share(a.x,b.x))/2;
+  const raw=pool.map(c=>[share(pq,c.x),share(S.vibe,c.m),Math.max(0,...mine.map(l=>like(l,c)))]);
+  const top=[0,1,2].map(i=>Math.max(...raw.map(r=>r[i]),0)||1);
+  const all=pool.map((c,i)=>{
+    const s=raw[i].reduce((a,v,j)=>a+v/top[j]*m[j],0),near=m[2]?mine.map(l=>[like(l,c),l.t]).sort((a,b)=>b[0]-a[0])[0]:0;
+    const hits=[...(m[1]?S.vibe.filter(v=>c.m.includes(v)).map(v=>v.toLowerCase()):[]),...(m[0]?pq.filter(w=>c.x.includes(w)):[])];
+    const hit=[...new Set(hits)].slice(0,3);
+    return{t:c.t,s,r:Math.random(),y:[hit.length?`Matches ${names(hit)}.`:'',near&&near[0]>.45?`Similar to ${near[1]}.`:''].join(' ').trim()||'A looser match.'}});
+  random=!all.some(a=>a.s>0);
+  all.sort((a,b)=>b.s-a.s||a.r-b.r);
+  order=all.map(a=>a.t);why=Object.fromEntries(all.map(a=>[a.t,random?'A random pick.':a.y]));at=0;
+};
+const card=(t,i)=>{const c=by(t);return`<article class="box" style="--i:${i};--c1:${HUE[c.m[0]]};--c2:${HUE[c.m[1]||c.m[0]]}"><canvas data-c="${esc(t)}"></canvas><i></i><small>${one(c.k)}, ${c.y}</small><h2>${esc(t)}</h2><p>${esc(c.d)}</p><p class="why">${esc(why[t])}</p><div class="links"><a href="https://en.wikipedia.org/wiki/${c.u}">Wikipedia</a><button data-t="${esc(t)}" aria-label="Add ${esc(t)} to my list">Add to my list</button></div></article>`};
+const draw=()=>{
+  const m=mix(),bits=[TYPES.find(t=>t[0]===S.type)[1],...(m[1]?[S.vibe.join(', ').toLowerCase()]:[]),...(m[0]?[`“${S.q.trim()}”`]:[]),...(m[2]?['my list']:[])];
+  $('sum').textContent=bits.join(', ')+(m.some(Boolean)?'':', picked at random');
+  $('grid').innerHTML=order.slice(at,at+5).map(card).join('');covers();
+  $('more').hidden=order.length<=5;
+  $('note').textContent=`Mock-up with ${C.length} sample titles.`+(random&&m.some(Boolean)?' None of them matched, so these are random.':'');
+};
+const form=()=>{
+  const n=TYPES.findIndex(t=>t[0]===S.type);
+  $('type').innerHTML=`<b style="transform:translateX(${n*100}%)"></b>`+TYPES.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===S.type}">${l}</button>`).join('');
+  $('vibe').innerHTML=VIBES.map(v=>`<button type="button" style="--c:${HUE[v]}" aria-pressed="${S.vibe.includes(v)}">${v}</button>`).join('');
+  if($('q').value!==S.q)$('q').value=S.q;
+  sync();tint();
+};
+const sync=()=>{
+  $('count').textContent=S.list.length;
+  $('submit').textContent=mix().some(Boolean)?'Recommend':'Surprise me';
+  document.querySelectorAll('.sl').forEach((e,i)=>{const v=S.w[i],t=v?v<34?'A little':v<67?'Some':'A lot':'Off';e.style.setProperty('--v',v+'%');e.querySelector('input').value=v;e.querySelector('input').ariaValueText=t;e.querySelector('output').textContent=t});
+  keep();
+};
+const go=v=>{
+  view=v;
+  const set=()=>{$('home').hidden=v!=='home';$('out').hidden=v!=='out';$('bal').hidden=v!=='bal';$('toset').toggleAttribute('aria-current',v==='bal');scrollTo(0,0);covers();tint()};
+  if(still.matches||!document.startViewTransition||document.hidden)return set();
+  const t=document.startViewTransition(set);t.ready.catch(()=>{});t.finished.catch(()=>{});
+};
+const run=()=>{clearTimeout(timer);B.classList.add('busy');timer=setTimeout(()=>{B.classList.remove('busy');rank();draw();go('out')},still.matches?0:900)};
+const stop=()=>{clearTimeout(timer);B.classList.remove('busy')};
+const items=()=>{
+  const f=$('find').value.trim().toLowerCase(),free=C.filter(c=>!S.list.includes(c.t));
+  const row=(c,a)=>`<button data-${a}="${esc(c.t)}"><span>${esc(c.t)}<small>${one(c.k)}, ${c.y}</small></span><em>${a==='add'?'Add':'Remove'}</em></button>`;
+  const hit=free.filter(c=>c.t.toLowerCase().includes(f));
+  $('items').innerHTML=f?(hit.map(c=>row(c,'add')).join('')||'<p>Not in this mock-up. The real site will search the full catalog.</p>')
+    :S.list.length?S.list.map(t=>row(by(t),'del')).join(''):'<p>Nothing here yet. A few to start with:</p>'+['Knives Out','Severance','Portal 2','The Hobbit'].map(t=>row(by(t),'add')).join('');
+};
+const open=d=>{$(d).showModal();$(d).focus()};
+const change=(t,on)=>{S.list=on?[t,...S.list.filter(v=>v!==t)]:S.list.filter(v=>v!==t);sync()};
+
+$('sliders').innerHTML=PARTS.map((p,i)=>`<label class="box sl"><i></i><span>${p}</span><output></output><input type="range" id="w${i}" min="0" max="100" step="1" aria-label="${p}"></label>`).join('');
+$('sliders').oninput=e=>{S.w[+e.target.id[1]]=+e.target.value;sync()};
+$('type').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.type=b.dataset.k;
+  $('type').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('type').querySelector('b').style.transform=`translateX(${TYPES.findIndex(t=>t[0]===S.type)*100}%)`};
+$('vibe').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.textContent,on=!S.vibe.includes(v);S.vibe=on?[...S.vibe,v]:S.vibe.filter(x=>x!==v);b.setAttribute('aria-pressed',on);sync();tint()};
+$('q').oninput=e=>{S.q=e.target.value;sync()};
+$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();run()}};
+$('panel').onsubmit=e=>{e.preventDefault();run()};
+$('sum').onclick=$('edit').onclick=()=>{stop();go('home')};
+$('more').onclick=()=>{at=at+5<order.length?at+5:0;draw()};
+$('grid').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t,n=order.indexOf(t),i=n-at;change(t,true);order.splice(n,1);
+  const next=order[at+4],el=b.closest('article');
+  if(i===0||!next){if(at>=order.length)at=0;draw()}else{el.remove();$('grid').insertAdjacentHTML('beforeend',card(next,0));covers()}
+  $('more').hidden=order.length<=5};
+$('list').onclick=()=>{$('find').value='';items();open('sheet')};
+$('find').oninput=items;
+$('find').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('items').querySelector('[data-add]')&&$('find').value.trim()&&$('items').querySelector('[data-add]').click()}};
+$('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;change(b.dataset.add||b.dataset.del,!!b.dataset.add);$('find').value='';items();$('find').focus()};
+for(const [a,d] of [['shut','sheet'],['ok','info']])$(a).onclick=()=>$(d).close();
+for(const d of ['sheet','info'])$(d).onclick=e=>{const r=$(d).getBoundingClientRect();if(e.target===$(d)&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))$(d).close()};
+$('about').onclick=()=>open('info');
+let back='home';
+$('toset').onclick=()=>{stop();if(view!=='bal'){back=view;go('bal')}};
+$('done').onclick=()=>{if(back==='out'){rank();draw()}go(back)};
+$('reset').onclick=()=>{S.w=[60,60,60];sync()};
+$('name').onclick=()=>{stop();S.q='';S.vibe=[];S.type='all';form();go('home')};
+addEventListener('pointermove',e=>{const b=e.target.closest?.('.box');if(!b)return;const r=b.getBoundingClientRect();b.style.setProperty('--x',e.clientX-r.left+'px');b.style.setProperty('--y',e.clientY-r.top+'px')},{passive:true});
+
+/* Silk: one shader draws the background and every cover, colored by vibe. */
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const avg=a=>a[0].map((_,i)=>a.reduce((n,c)=>n+c[i],0)/a.length);
+const PLAIN=[[.13,.47,.55],[.05,.27,.35]];
+const maker=cv=>{
+  const gl=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});if(!gl)return null;
+  const fs=`precision highp float;uniform vec2 r;uniform float t,s,g,m;uniform vec3 a,b;
+float H(vec2 p){for(int i=1;i<5;i++){float k=float(i);p.x+=.70/k*sin(k*1.15*p.y+t+s*1.7+k);p.y+=.62/k*cos(k*1.25*p.x+t*.8+s+k*2.);}return sin(p.x*1.15+p.y*.75);}
+void main(){vec2 u=gl_FragCoord.xy/r,p=(gl_FragCoord.xy-.5*r)/min(r.x,r.y)*mix(1.9,1.7,m);
+float e=.006,h=H(p);vec3 n=normalize(vec3(h-H(p+vec2(e,0.)),h-H(p+vec2(0.,e)),e*1.5));
+vec3 l=normalize(vec3(-.45,.7,.55)),c=mix(a,b,smoothstep(-.7,.8,h));
+float d=max(dot(n,l),0.),q=max(dot(reflect(-l,n),vec3(0.,0.,1.)),0.);
+vec3 o=vec3(.027,.114,.149),z=pow(c,vec3(mix(2.1,1.05,d))),x=mix(z*(.34+.72*d*d),o*.45+z*(.03+.66*d*d),m)+mix(c,vec3(1.),.55)*(pow(q,34.)*.75+pow(q,6.)*.10);
+float k=mix(1.,smoothstep(1.02,.10,u.y)*(.35+.65*smoothstep(0.,.55,abs(u.x-.5)*1.6)),m)*g;
+x=mix(o,x,k);x+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5)-.5)/255.;gl_FragColor=vec4(x,1.);}`;
+  const pr=gl.createProgram();
+  for(const [k,v] of [[gl.VERTEX_SHADER,'attribute vec2 v;void main(){gl_Position=vec4(v,0.,1.);}'],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(k);gl.shaderSource(h,v);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));gl.attachShader(pr,h)}
+  gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(pr,0,'v');gl.vertexAttribPointer(gl.getAttribLocation(pr,'v'),2,gl.FLOAT,false,0,0);
+  const U=Object.fromEntries([...'rtsgmab'].map(n=>[n,gl.getUniformLocation(pr,n)]));
+  return(w,h,t,s,g,m,a,b)=>{if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);gl.uniform2f(U.r,w,h);gl.uniform1f(U.t,t);gl.uniform1f(U.s,s);gl.uniform1f(U.g,g);gl.uniform1f(U.m,m);gl.uniform3fv(U.a,a);gl.uniform3fv(U.b,b);gl.drawArrays(gl.TRIANGLES,0,3)};
+};
+const back1=maker($('silk')),pad=document.createElement('canvas'),cover=maker(pad);
+const now={a:PLAIN[0],b:PLAIN[1],g:1},want={a:PLAIN[0],b:PLAIN[1],g:1};
+let clock=8,speed=.07,prev=0,hover=null,hoverT=0;
+const behind=()=>{const d=Math.min(devicePixelRatio||1,1.5)*.6;back1?.(Math.max(1,innerWidth*d|0),Math.max(1,innerHeight*d|0),clock,0,now.g,1,now.a,now.b)};
+function tint(){
+  const v=S.vibe.map(x=>rgb(HUE[x]));
+  want.a=v.length?avg(v.filter((_,i)=>i%2===0)):PLAIN[0];
+  want.b=v.length>1?avg(v.filter((_,i)=>i%2)):v.length?v[0].map((x,i)=>x*.35+PLAIN[1][i]*.65):PLAIN[1];
+  want.g=view==='home'?1:view==='bal'?.7:.35;
+  if(still.matches){Object.assign(now,want);behind()}
+}
+const paint=(c,t)=>{
+  const w=c.clientWidth,h=c.clientHeight;if(!cover||!w)return;
+  const it=by(c.dataset.c),d=Math.min(devicePixelRatio||1,1.5),n=C.indexOf(it),m=it.m.map(v=>rgb(HUE[v]));
+  c.width=w*d|0;c.height=h*d|0;cover(c.width,c.height,t,n*2.37+1,1,0,m[0],m[1]||m[0]);c.getContext('2d').drawImage(pad,0,0);
+};
+function covers(){document.querySelectorAll('article canvas').forEach(c=>paint(c,0))}
+$('grid').addEventListener('pointerover',e=>{const c=e.target.closest('article')?.querySelector('canvas');if(c!==hover){hover=c||null;hoverT=+(c?.dataset.t||0)}});
+$('grid').addEventListener('pointerleave',()=>hover=null);
+const tick=ms=>{
+  const dt=Math.min(.05,(ms-prev)/1000||0),e=1-Math.exp(-dt*2.6);prev=ms;
+  if(!still.matches){
+    speed+=((B.classList.contains('busy')?.9:.07)-speed)*e;clock+=dt*speed;
+    for(const k of ['a','b'])now[k]=now[k].map((v,i)=>v+(want[k][i]-v)*e);now.g+=(want.g-now.g)*e;behind();
+    if(hover?.isConnected){hoverT+=dt*.35;hover.dataset.t=hoverT;paint(hover,hoverT)}
+  }
+  requestAnimationFrame(tick);
+};
+requestAnimationFrame(tick);
+let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{covers();behind()},120)});
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S,view,back,order,why,at,random}));
+const start=d=>{
+  if(d?.S?.w){Object.assign(S,d.S);({back='home',order=[],why={},at=0,random=false}=d);form();if(d.view==='out'&&order.length)draw();if(d.view!=='home')go(d.view);return}
+  if(location.hash==='#picks'){Object.assign(S,{vibe:['Cozy','Funny'],q:'a clever mystery',list:['Portal 2']});rank();draw();form();return go('out')}
+  form();if(location.hash==='#balance')go('bal')};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
